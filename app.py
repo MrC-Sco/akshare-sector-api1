@@ -154,11 +154,13 @@ def sector():
             pass
         return jsonify({'code': 0, 'data': DEMO_INDUSTRY, 'source': 'demo'})
 
-    # 概念板块：同花顺 优先 -> 东财
+    # 概念板块：同花顺 优先（summary_ths 或 name_ths）-> 东财
     if t == 'concept':
         for attempt in range(2):
             try:
                 df = getattr(ak, 'stock_board_concept_summary_ths', lambda: None)()
+                if df is None or df.empty:
+                    df = getattr(ak, 'stock_board_concept_name_ths', lambda: None)()
                 if df is not None and not df.empty:
                     data = _df_to_list(df)
                     if data:
